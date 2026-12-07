@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI의 올바른 활용법 · 강의노트</title>
+<style>
+:root{
+  --bg:#fffaf0; --card:#ffffff; --ink:#2b2a33; --muted:#6b6877; --line:#f0e3c8;
+  --accent:#f59e0b; --accent-ink:#5a3b00; --soft:#fff3d6;
+  --gem:#4f7cff; --gpt:#10a37f; --ok:#16a34a;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1a20; --card:#25242c; --ink:#f3f1f7; --muted:#b0adbb; --line:#3a3845;
+    --accent:#fbbf24; --accent-ink:#2b1d00; --soft:#33301f;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-size:18px;line-height:1.65;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 80px}
+
+.share{display:flex;align-items:center;gap:16px;background:var(--soft);border-radius:16px;padding:14px 16px;margin:12px 0 0}
+.share svg{flex:none;border-radius:8px;background:#fff}
+.share .t{min-width:0}
+.share .t b{display:block;font-size:15px;color:var(--muted);font-weight:700}
+.share .t a{display:block;font-size:24px;font-weight:800;color:var(--ink);word-break:keep-all;text-decoration:none;line-height:1.3}
+.share .t span{font-size:14px;color:var(--muted)}
+@media(max-width:420px){.share svg{width:104px;height:104px}.share .t a{font-size:20px}}
+.side{display:none}
+@media(min-width:900px){
+  .wrap{margin-left:max(260px,calc(50% - 380px));margin-right:0}
+  .side{display:block;position:fixed;top:110px;left:max(16px,calc(50% - 620px));width:220px;max-height:calc(100vh - 130px);overflow:auto;
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .side b{display:block;font-size:14px;color:var(--muted);margin:2px 8px 8px}
+  .side a{display:block;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;line-height:1.35}
+  .side a:hover{background:var(--soft)}
+  .side a.on{background:var(--accent);color:var(--accent-ink)}
+  nav.toc{display:none}
+}
+/* 맨 위 AI 바로가기 */
+.ai-bar{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.ai-bar .label{font-size:14px;color:var(--muted);margin:0 0 6px;text-align:center}
+.ai-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ai-btns a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:14px;
+  color:#fff;text-decoration:none;font-weight:800;font-size:19px}
+.ai-btns .gem{background:var(--gem)} .ai-btns .gpt{background:var(--gpt)}
+.ai-btns a:active{transform:scale(.98)}
+
+header.hero{text-align:center;padding:28px 0 8px}
+.hero .emoji{font-size:44px}
+.hero h1{font-size:27px;line-height:1.35;margin:6px 0 4px}
+.hero p{margin:0;color:var(--muted)}
+.hero .org{margin-top:10px;display:inline-block;background:var(--soft);padding:4px 14px;border-radius:999px;font-size:15px}
+
+.tip{background:var(--soft);border-radius:14px;padding:14px 16px;margin:18px 0;font-size:16px}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+nav.toc a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;
+  text-decoration:none;color:var(--ink);font-size:15px;font-weight:700}
+
+section{margin-top:34px;scroll-margin-top:130px}
+section h2{font-size:23px;margin:0 0 4px}
+section .sub{color:var(--muted);margin:0 0 14px;font-size:16px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.card h3{margin:0 0 8px;font-size:19px}
+.pre{font-size:15px;color:var(--muted);margin:0 0 8px}
+.prompt{background:var(--soft);border-radius:12px;padding:14px;margin:8px 0;white-space:pre-wrap;word-break:keep-all;font-size:17px}
+.copy{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;
+  border:0;border-radius:12px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:800;font-size:18px;cursor:pointer}
+.copy:active{transform:scale(.98)}
+.copy.done{background:var(--ok);color:#fff}
+.note{font-size:15px;color:var(--muted);margin:10px 0 0}
+.note.warn{color:#b45309}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .note.warn{color:#fbbf24}}
+
+.bad,.good{border-radius:12px;padding:12px 14px;margin:8px 0}
+.bad{background:#fde8e8;color:#7a1f1f} .good{background:#e3f6ea;color:#14532d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bad{background:#3b2326;color:#fecaca}
+ :root:not([data-theme="light"]) .good{background:#1e3328;color:#bbf7d0}}
+.bad b,.good b{display:block;font-size:14px;margin-bottom:2px}
+
+.tool{display:grid;gap:12px}
+@media(min-width:620px){.tool{grid-template-columns:1fr 1fr}}
+.tool ol{margin:6px 0 0;padding-left:22px}
+.tool li{margin:4px 0}
+
+.safe{counter-reset:s;list-style:none;padding:0;margin:0}
+.safe li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 52px;margin:8px 0;position:relative}
+.safe li::before{content:counter(s);position:absolute;left:14px;top:12px;width:28px;height:28px;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);font-weight:800;display:grid;place-items:center;font-size:15px}
+.safe small{display:block;color:var(--muted)}
+
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.quick button{flex:1 1 90px;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.quick button.done{background:var(--ok);color:#fff;border-color:var(--ok)}
+
+.applink{display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;margin-top:10px;border-radius:12px;border:2px solid var(--gem);color:var(--gem);text-decoration:none;font-weight:800;font-size:18px}
+.long{max-height:260px;overflow:auto}
+.badge{display:inline-block;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:14px;padding:2px 10px;border-radius:999px;margin-bottom:6px}
+footer{margin-top:44px;text-align:center;color:var(--muted);font-size:15px}
+
+:root{--bg:#f6f9fd;--card:#fff;--ink:#1f2733;--muted:#5d6a7d;--line:#dbe6f5;--accent:#f5a800;--accent-ink:#0a2f66;--soft:#e9f1fc}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#121824;--card:#1b2332;--ink:#eef3fb;--muted:#a9b6ca;--line:#2c3a52;--accent:#fbbf24;--accent-ink:#241a00;--soft:#223049}}
+.ai-btns{grid-template-columns:repeat(3,1fr)}
+.ai-btns a{font-size:17px;gap:4px;text-align:center}
+.ai-btns .cla{background:#c15f3c}
+.share{margin-top:16px}
+.share .t a{font-size:17px;word-break:break-all}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+th{background:#0b4c9e;color:#fff;text-align:left}
+th,td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+ul.dots{margin:0;padding-left:22px}
+ul.dots li{margin:4px 0}
+.key{border-left:5px solid var(--accent);background:var(--soft);border-radius:0 12px 12px 0;padding:12px 14px;font-weight:800;margin:14px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<aside class="side" aria-label="목차"><b>📑 목차</b><a href="#intro">AI와 조선</a><a href="#basic">AI의 원리</a><a href="#safe">보안 수칙</a><a href="#p1">① 5대 요소</a><a href="#p2">② 메모리</a><a href="#p3">③ 역질문</a><a href="#p4">④ 검색·검증</a><a href="#p5">⑤ 메타프롬프트</a><a href="#p6">⑥ 프로젝트</a><a href="#p7">⑦ 플러그인</a><a href="#p8">⑧ 이미지</a><a href="#p9">⑨ 바이브코딩</a><a href="#p10">⑩ 배관 팀</a><a href="#end">꼭 기억</a></aside>
+
+<div class="ai-bar">
+  <p class="label">복사한 프롬프트를 여기에 붙여넣으세요 👇</p>
+  <div class="ai-btns">
+    <a class="gem" href="https://gemini.google.com/app" target="_blank" rel="noopener">✨ 제미나이</a>
+    <a class="gpt" href="https://chatgpt.com/" target="_blank" rel="noopener">💬 챗GPT</a>
+    <a class="cla" href="https://claude.ai/new" target="_blank" rel="noopener">✳️ 클로드</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="emoji">🚢🤖</div>
+  <h1>AI의 올바른 활용법<br>(문서활용, 콘텐츠, 코딩까지)</h1>
+  <p>질문하는 법부터 나만의 웹앱 개발까지</p>
+  <span class="org">현대중공업 기술교육원 생성형 AI 활용 교육 · 강사 하경수</span>
+</header>
+
+<div class="share">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" width="132" height="132" role="img" aria-label="이 페이지로 연결되는 QR코드" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path d="M2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM8 2h1v1h-1zM10 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM18 2h1v1h-1zM19 2h1v1h-1zM21 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM31 2h1v1h-1zM32 2h1v1h-1zM33 2h1v1h-1zM34 2h1v1h-1zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM20 3h1v1h-1zM23 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM17 4h1v1h-1zM19 4h1v1h-1zM21 4h1v1h-1zM23 4h1v1h-1zM24 4h1v1h-1zM28 4h1v1h-1zM30 4h1v1h-1zM31 4h1v1h-1zM32 4h1v1h-1zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM16 5h1v1h-1zM18 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM23 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM28 5h1v1h-1zM30 5h1v1h-1zM31 5h1v1h-1zM32 5h1v1h-1zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM15 6h1v1h-1zM16 6h1v1h-1zM19 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM22 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM7 8h1v1h-1zM8 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM31 8h1v1h-1zM32 8h1v1h-1zM33 8h1v1h-1zM34 8h1v1h-1zM10 9h1v1h-1zM13 9h1v1h-1zM14 9h1v1h-1zM16 9h1v1h-1zM19 9h1v1h-1zM22 9h1v1h-1zM26 9h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM28 10h1v1h-1zM31 10h1v1h-1zM33 10h1v1h-1zM34 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM6 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM31 11h1v1h-1zM32 11h1v1h-1zM34 11h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM7 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM11 12h1v1h-1zM16 12h1v1h-1zM18 12h1v1h-1zM19 12h1v1h-1zM25 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM30 12h1v1h-1zM31 12h1v1h-1zM33 12h1v1h-1zM34 12h1v1h-1zM4 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM16 13h1v1h-1zM17 13h1v1h-1zM20 13h1v1h-1zM22 13h1v1h-1zM28 13h1v1h-1zM29 13h1v1h-1zM31 13h1v1h-1zM2 14h1v1h-1zM3 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM14 14h1v1h-1zM20 14h1v1h-1zM23 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM29 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM33 14h1v1h-1zM34 14h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM11 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM23 15h1v1h-1zM24 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM33 15h1v1h-1zM2 16h1v1h-1zM3 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM8 16h1v1h-1zM10 16h1v1h-1zM11 16h1v1h-1zM14 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM26 16h1v1h-1zM28 16h1v1h-1zM29 16h1v1h-1zM30 16h1v1h-1zM31 16h1v1h-1zM2 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM12 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM24 17h1v1h-1zM27 17h1v1h-1zM28 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM3 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM8 18h1v1h-1zM9 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM13 18h1v1h-1zM17 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM23 18h1v1h-1zM25 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM32 18h1v1h-1zM3 19h1v1h-1zM6 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM25 19h1v1h-1zM26 19h1v1h-1zM28 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM33 19h1v1h-1zM34 19h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM12 20h1v1h-1zM14 20h1v1h-1zM16 20h1v1h-1zM17 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM24 20h1v1h-1zM27 20h1v1h-1zM29 20h1v1h-1zM30 20h1v1h-1zM32 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM11 21h1v1h-1zM13 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM33 21h1v1h-1zM34 21h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM8 22h1v1h-1zM9 22h1v1h-1zM15 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM25 22h1v1h-1zM31 22h1v1h-1zM32 22h1v1h-1zM33 22h1v1h-1zM34 22h1v1h-1zM2 23h1v1h-1zM5 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM17 23h1v1h-1zM20 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM28 23h1v1h-1zM34 23h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM8 24h1v1h-1zM10 24h1v1h-1zM12 24h1v1h-1zM14 24h1v1h-1zM18 24h1v1h-1zM19 24h1v1h-1zM20 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM28 24h1v1h-1zM33 24h1v1h-1zM34 24h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM5 25h1v1h-1zM12 25h1v1h-1zM15 25h1v1h-1zM16 25h1v1h-1zM18 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM25 25h1v1h-1zM28 25h1v1h-1zM29 25h1v1h-1zM33 25h1v1h-1zM2 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM8 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM19 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM27 26h1v1h-1zM28 26h1v1h-1zM29 26h1v1h-1zM30 26h1v1h-1zM33 26h1v1h-1zM34 26h1v1h-1zM10 27h1v1h-1zM12 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM21 27h1v1h-1zM22 27h1v1h-1zM25 27h1v1h-1zM26 27h1v1h-1zM30 27h1v1h-1zM31 27h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM7 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM14 28h1v1h-1zM18 28h1v1h-1zM21 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM28 28h1v1h-1zM30 28h1v1h-1zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM16 29h1v1h-1zM18 29h1v1h-1zM23 29h1v1h-1zM24 29h1v1h-1zM25 29h1v1h-1zM26 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM2 30h1v1h-1zM4 30h1v1h-1zM5 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM22 30h1v1h-1zM25 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM28 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM2 31h1v1h-1zM4 31h1v1h-1zM5 31h1v1h-1zM6 31h1v1h-1zM8 31h1v1h-1zM10 31h1v1h-1zM11 31h1v1h-1zM14 31h1v1h-1zM15 31h1v1h-1zM20 31h1v1h-1zM21 31h1v1h-1zM22 31h1v1h-1zM25 31h1v1h-1zM26 31h1v1h-1zM29 31h1v1h-1zM31 31h1v1h-1zM32 31h1v1h-1zM33 31h1v1h-1zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM12 32h1v1h-1zM15 32h1v1h-1zM16 32h1v1h-1zM19 32h1v1h-1zM20 32h1v1h-1zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM28 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1zM32 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM11 33h1v1h-1zM12 33h1v1h-1zM13 33h1v1h-1zM14 33h1v1h-1zM16 33h1v1h-1zM17 33h1v1h-1zM18 33h1v1h-1zM19 33h1v1h-1zM21 33h1v1h-1zM24 33h1v1h-1zM26 33h1v1h-1zM27 33h1v1h-1zM28 33h1v1h-1zM29 33h1v1h-1zM30 33h1v1h-1zM34 33h1v1h-1zM2 34h1v1h-1zM3 34h1v1h-1zM4 34h1v1h-1zM5 34h1v1h-1zM6 34h1v1h-1zM7 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM11 34h1v1h-1zM12 34h1v1h-1zM17 34h1v1h-1zM18 34h1v1h-1zM19 34h1v1h-1zM23 34h1v1h-1zM25 34h1v1h-1zM30 34h1v1h-1zM32 34h1v1h-1z" fill="#000"/></svg>
+  <div class="t"><b>📱 이 페이지 주소</b><a href="https://soopark-ai.github.io/hhi-ai-lecture/">soopark-ai.github.io/hhi-ai-lecture/</a><span>휴대폰 카메라로 QR을 비춰도 열려요</span></div>
+</div>
+
+<div class="tip"><b>사용법</b> ① <b>[복사하기]</b> 누르기 → ② 맨 위 <b>제미나이·챗GPT·클로드</b> 열기 → ③ 입력창에 <b>붙여넣기</b><br>
+프로젝트·플러그인·이미지 실습은 챗GPT 화면 기준입니다.</div>
+
+<nav class="toc"><a href="#intro">AI와 조선</a><a href="#basic">AI의 원리</a><a href="#safe">보안 수칙</a><a href="#p1">① 5대 요소</a><a href="#p2">② 메모리</a><a href="#p3">③ 역질문</a><a href="#p4">④ 검색·검증</a><a href="#p5">⑤ 메타프롬프트</a><a href="#p6">⑥ 프로젝트</a><a href="#p7">⑦ 플러그인</a><a href="#p8">⑧ 이미지</a><a href="#p9">⑨ 바이브코딩</a><a href="#p10">⑩ 배관 팀</a><a href="#end">꼭 기억</a></nav>
+
+<section id="intro"><h2>🚢 AI와 조선소의 변화</h2><p class="sub">AI는 점점 사람처럼 생각하고 행동하는 쪽으로 발전하고 있어요</p><div class="card"><h3>AI 4단계 진화 (젠슨 황)</h3><p style='margin:0'>① 인식형 AI → ② 생성형 AI → ③ 에이전틱 AI → ④ 물리적(피지컬) AI</p></div>
+<div class="card"><h3>AI 조선소 2단계</h3><p style='margin:0 0 6px'>배를 만드는 기업에서 AI·소프트웨어 기업으로</p><ul class="dots"><li>설계·생산 데이터 통합</li><li>피지컬 AI 기반 구축</li><li>인도 후 소프트웨어 서비스</li></ul><p class='note'>HD현대중공업의 경쟁력 = 조선 기술 + 데이터 + AI</p></div>
+<div class="card"><h3>K-조선 데이터 × 방산 AI</h3><p style='margin:0'>선박 설계·건조 경험과 운항 데이터에 자율제어·상황 인식 기술을 더해 무인함정·자율운항 시장으로 넓혀 갑니다.</p></div>
+<div class="card"><h3>피지컬 AI로 만드는 자율 조선소</h3><p style='margin:0'>보고 → 판단하고 → 작업하고 → 스스로 조정<br>용접·외업 자동화 현재 약 15% → 목표 60~65%<br>2030년 자율제조 체계 목표</p></div>
+<div class="card"><h3>선박 배관팀의 AI 업무 변화</h3><div class="tw"><table><thead><tr><th>기존</th><th>AI 도입 후</th></tr></thead><tbody><tr><td>배관 경로 수작업 설계</td><td>AI가 배치안 추천</td></tr><tr><td>간섭을 일일이 확인</td><td>간섭·접근성 사전 탐지</td></tr><tr><td>현장 문제 후 재설계</td><td>3D 모델에서 설치 검증</td></tr></tbody></table></div><p class='note'>도면 작성자 → AI 설계안 검증자·현장 문제 해결자</p></div></section>
+<section id="basic"><h2>🧠 AI는 어떻게 답할까?</h2><p class="sub">학습한 데이터를 바탕으로 명령어(프롬프트)에 따라 글·이미지·음악·영상·코드를 만들어요</p><div class="card"><h3>답을 만드는 과정</h3><p style='margin:0'>질문 입력 → 토큰(조각) 나누기 → 숫자로 바꾸기 → 비슷한 답의 패턴 찾기</p><p class='note'>요청 안에 명령·목표·대상·조건이 분명할수록 잘 알아듣습니다.</p></div>
+<div class="key">AI는 정답을 찾는 것이 아니라 가장 그럴듯한 다음 말을 이어 씁니다. 그래서 확신 있게 틀릴 수도 있어요.</div>
+<div class="card"><h3>AI의 5가지 특징</h3><div class="tw"><table><thead><tr><th>AI는</th><th>그래서 우리는</th></tr></thead><tbody><tr><td>모른다는 것을 모릅니다</td><td>중요한 내용은 근거를 확인</td></tr><tr><td>확신 있게 틀립니다</td><td>반드시 검증하기 (환각)</td></tr><tr><td>질문의 수준만큼 답합니다</td><td>구체적으로 질문하기</td></tr><tr><td>맥락을 먹고 삽니다</td><td>상황·목적·대상을 알려 주기</td></tr><tr><td>한 번에 정답을 주지 않습니다</td><td>고쳐 달라고 이어서 요청</td></tr></tbody></table></div></div></section>
+<section id="safe"><h2>🔒 AI를 쓰기 전에: 보안 수칙</h2><p class="sub">사내 AI 사용 규정과 보안 지침이 항상 우선합니다</p><div class="tw"><table><thead><tr><th>구분</th><th>입력하면 안 되는 것</th><th>대신 이렇게</th></tr></thead><tbody><tr><td>회사 기밀</td><td>도면, 결선도, 설계·원가 자료</td><td>일반적인 개념으로 바꿔 질문</td></tr><tr><td>선박·고객 정보</td><td>선주명, 호선 번호, 공정 일정</td><td>'A선', 'B구역'처럼 가명 사용</td></tr><tr><td>개인정보</td><td>이름, 사번, 연락처, 얼굴 사진</td><td>삭제하거나 가상 정보로 대체</td></tr><tr><td>계정·결제</td><td>비밀번호, 카드번호, 인증번호</td><td>절대 입력하지 않기</td></tr><tr><td>현장 사진</td><td>작업장·설비·명판이 찍힌 사진</td><td>촬영·업로드 규정 먼저 확인</td></tr></tbody></table></div>
+<p class="note warn">애매하면 입력하기 전에 확인하세요.</p></section>
+<section id="p1"><h2>① 프롬프트 5대 요소</h2><p class="sub">같은 질문도 조건을 알려주면 답이 달라집니다</p><div class="card"><h3>1단계: 일반 프롬프트</h3><div class="prompt" data-copy>나에게 맞는 자격증 추천해줘.</div><button class="copy">📋 복사하기</button><p class="note">어떤 자격증이 나오는지 살펴보세요.</p></div>
+<div class="card"><h3>5대 요소</h3><div class="tw"><table><thead><tr><th>요소</th><th>의미</th><th>예시</th></tr></thead><tbody><tr><td>역할</td><td>어떤 전문가로 답할지</td><td>제조업 직무·자격증 상담사</td></tr><tr><td>지시</td><td>무엇을 할지</td><td>적합한 자격증 추천</td></tr><tr><td>맥락</td><td>내 상황과 목적</td><td>현장 근무, 자기계발</td></tr><tr><td>제약</td><td>지킬 조건</td><td>현실적 추천, 불확실한 사실은 구분</td></tr><tr><td>출력형식</td><td>답의 모양</td><td>추천 자격증 비교표</td></tr></tbody></table></div></div>
+<div class="card"><h3>2단계: 5대 요소를 담아서</h3><div class="prompt" data-copy>너는 제조업 설비보전 직무 및 자격증 전문 상담사야.
+나는 현대중공업에서 설비보전 관련 현장 업무를 담당하고 있어. 앞으로 설비 점검, 예방보전, 고장 진단 및 정비 역량을 높이고, 자기계발과 경력 개발에 도움이 되는 자격증을 취득하고 싶어.
+설비보전 현장 근무자에게 적합한 자격증 5개를 추천해줘.
+각 자격증의 활용 분야, 추천 이유, 현장 업무와의 연관성, 예상 학습 난이도를 비교표로 정리해줘. 난이도는 현장 근무와 학습을 병행하는 사람의 관점에서 설명하고, 전공이나 실무 경험에 따라 달라질 수 있음을 고려해줘.</div><button class="copy">📋 복사하기</button><p class="note">관심 있는 자격증 1개를 골라 메모해 두세요. ④ 검증 실습에서 다시 씁니다.</p></div>
+<div class="key">질문을 길게 하는 것보다, 필요한 조건을 정확하게 전달하세요.</div></section>
+<section id="p2"><h2>② 메모리 활용</h2><p class="sub">짧은 호출 문구로 반복 요청하기</p><div class="card"><h3>1단계: 메모리에 저장 요청</h3><div class="prompt" data-copy>앞으로 내가 '/자격증'이라고 입력하면 제조업 현장 근무자를 위한 자격증 상담을 시작해줘.
+먼저 나의 관심 분야와 목표를 확인하고, 적합한 자격증을 추천 이유와 함께 비교표로 정리해주는 방식을 기억해줘.</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>2단계: 새 채팅에서 테스트</h3><div class="prompt" data-copy>/자격증</div><button class="copy">📋 복사하기</button><p class="note">기억한 방식대로 관심 분야와 목표부터 물어보나요?</p></div>
+<div class="key">메모리는 고정된 명령어가 아닙니다. 중요한 작업 규칙은 프로젝트 지침으로! (저장·반영은 계정 설정에 따라 다를 수 있어요)</div></section>
+<section id="p3"><h2>③ 역질문 프롬프트</h2><p class="sub">AI가 먼저 나에게 질문하게 하기 · 둘 중 하나를 골라 해보세요</p><div class="card"><h3>A. 자동차 구매 컨설턴트</h3><div class="prompt" data-copy>너는 자동차 구매 전문 컨설턴트야.
+나에게 적합한 자동차를 추천하기 위해 필요한 정보를 한 번에 하나씩, 최대 5개 질문해줘.
+질문할 때는 내 답변을 기다린 후 다음 질문으로 넘어가.
+모든 질문이 끝나면 내 조건에 적합한 자동차 3종을 비교표로 정리하고, 최종 추천 차량 1종과 이유를 알려줘.
+가격과 제원은 확인된 정보만 사용하고, 불확실한 정보는 별도로 표시해줘.
+지금 첫 번째 질문부터 시작해줘.</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>B. 개인 맞춤 운동 프로그램</h3><div class="prompt" data-copy>너는 운동 프로그램 설계 전문 퍼스널 트레이너야.
+나의 운동 목표와 생활패턴에 맞는 4주 운동 프로그램을 만들어줘.
+계획을 세우기 전에 필요한 정보를 한 번에 하나씩, 최대 5개 질문해줘.
+각 질문에는 내가 답변한 후 다음 질문으로 넘어가고, 이미 답변한 내용은 다시 묻지 마.
+질문이 끝나면 ①운동 목표·현재 수준 ②요일별 운동 프로그램 ③운동별 세트·반복 횟수 ④4주간 단계별 계획 ⑤운동 시 주의사항을 정리해줘.
+무리한 운동을 권하지 말고, 운동 경험과 신체적 제한사항을 반영해줘.
+지금 첫 번째 질문부터 시작해줘.</div><button class="copy">📋 복사하기</button></div>
+<div class="key">AI가 인터뷰하듯 정보를 모으면 결과가 점점 구체화됩니다.</div></section>
+<section id="p4"><h2>④ 웹검색 & 교차 검증</h2><p class="sub">AI가 찾아준 정보도 공식 자료로 한 번 더 확인해요</p><div class="card"><h3>1단계: 일반 웹검색</h3><div class="prompt" data-copy>2027년 산업안전기사 시험일정과 응시자격, 시험과목을 웹에서 검색해서 알려줘.</div><button class="copy">📋 복사하기</button><p class="note">'산업안전기사'를 내가 고른 자격증 이름으로 바꾸세요.</p></div>
+<div class="card"><h3>2단계: 검증 조건 붙여 다시 검색</h3><div class="prompt" data-copy>2027년 산업안전기사 시험일정과 응시자격, 시험과목을 웹에서 검색해줘.
+출처는 클릭할 수 있는 링크 형식으로 제공해줘.
+각 출처가 신뢰도 있는 1차 자료인지 2차 자료인지 분석해줘.
+2025년 이후에 나온 최신 자료만 가져와줘.
+사실 확인이 필요한 내용은 '확인 필요'라고 표기해줘.</div><button class="copy">📋 복사하기</button><p class="note">필요할 때만 덧붙이기 → 'site:go.kr 에서만 찾아줘' · 'filetype:pdf 자료만 찾아줘'</p></div>
+<div class="card"><h3>3단계: 공식 자료로 검증</h3><div class="prompt" data-copy>앞서 조사한 내용을 Q-Net 등 공식 기관 자료와 대조해서 검증해줘.
+시험일정, 응시자격, 시험과목을 항목별로 확인하고, 각 정보의 출처 링크와 발표일 또는 확인 기준일을 표시해줘.
+공식 자료와 다른 자료의 내용이 다르면 차이점을 설명해줘.
+공식적으로 확인되지 않은 내용은 추측하지 말고 '확인 필요'로 구분해줘.</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>4단계: 서로 다른 출처 비교</h3><div class="prompt" data-copy>같은 자격증에 대해 Q-Net 공식 자료와 일반 블로그 또는 자격증 정보 사이트의 설명을 비교해줘.
+동일한 내용, 서로 다른 내용, 공식적으로 확인되지 않은 내용을 구분해서 표로 정리해줘.
+자료마다 작성 시점이 다를 수 있으니 게시일과 적용 연도를 확인해줘.
+서로 다른 정보가 있다면 어떤 자료를 우선 참고해야 하는지 이유를 설명해줘.
+실제로 확인할 수 없는 자료나 링크는 만들어내지 마.</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>5단계: 검증 원칙을 메모리에</h3><div class="prompt" data-copy>앞으로 내가 웹검색을 요청하면 공식 출처를 우선 확인하고, 중요한 사실에는 출처 링크와 확인 기준일을 표시해줘.
+서로 다른 자료가 있으면 차이점을 설명하고, 확인되지 않은 정보는 추측하지 말고 별도로 구분해줘.
+이러한 답변 방식을 기억해줘.</div><button class="copy">📋 복사하기</button></div>
+<a class="applink" href="https://www.q-net.or.kr" target="_blank" rel="noopener">🔗 Q-Net 열기</a>
+<div class="key">검색 결과를 그대로 믿지 않고, AI가 준 링크는 직접 열어서 확인합니다.</div></section>
+<section id="p5"><h2>⑤ 메타프롬프트</h2><p class="sub">좋은 프롬프트를 쓰기 어렵다면 AI에게 설계를 맡겨요</p><div class="card"><h3>좋은 지침에 들어갈 5가지</h3><p style='margin:0'>역할 · 수행할 업무 · 필요한 질문 · 답변 원칙 · 출력 형식</p></div>
+<div class="card"><h3>공통 시연: 나만의 AI 여행 플래너</h3><div class="prompt" data-copy>너는 AI 프롬프트 설계 전문가야.
+나는 ChatGPT에서 개인 맞춤 여행 플래너를 만들고 싶어.
+여행지, 일정, 인원, 예산, 교통수단 등을 고려해서 여행계획을 만들어주는 AI가 필요해.
+내가 원하는 기능을 정확하게 파악하기 위해 필요한 질문을 한 번에 하나씩, 최대 5개 해줘.
+질문이 끝나면 ChatGPT 프로젝트의 '지침'에 바로 붙여넣을 수 있는 프롬프트를 작성해줘.
+지침에는 AI의 역할, 수행할 업무, 필요한 질문, 답변 원칙, 최종 출력 형식을 포함해줘.
+너무 길거나 복잡하지 않게 작성해줘.</div><button class="copy">📋 복사하기</button></div></section>
+<section id="p6"><h2>⑥ 프로젝트 만들기</h2><p class="sub">프로젝트 생성 → 지침 등록 → 대화 시작 → 새 채팅에서 재사용</p><div class="card"><h3>완성된 지침 예시</h3><div class="prompt" data-copy>너는 개인 맞춤 여행 플래너야.
+사용자가 여행계획을 요청하면 여행지, 일정, 인원, 예산, 교통수단, 여행 취향 중 필요한 정보를 확인해.
+이미 제공한 정보는 다시 묻지 말고, 부족한 내용만 간결하게 질문해.
+필요한 정보가 모이면 날짜별 일정표를 작성하고, 주요 방문지, 이동 방법, 예상 비용, 준비사항을 정리해.
+운영시간, 가격, 교통편처럼 변경될 수 있는 정보는 확인이 필요한 내용으로 구분하고, 예약이나 방문 전 재확인하도록 안내해.
+결과는 보기 쉬운 표와 간단한 설명으로 제공해.</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>프로젝트에서 대화 시작</h3><div class="prompt" data-copy>이번 주말 부산으로 1박 2일 여행을 가려고 해. 계획 세워줘.</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>새 채팅에서 재사용</h3><div class="prompt" data-copy>이번에는 가족과 함께 강릉으로 여행 가려고 해.</div><button class="copy">📋 복사하기</button><p class="note">지침을 다시 넣지 않아도 같은 방식으로 도와주나요?</p></div>
+<div class="card"><h3>내 도우미 만들기: 공통 메타프롬프트</h3><div class="prompt" data-copy>너는 AI 프롬프트 설계 전문가야.
+나는 ChatGPT 프로젝트에서 사용할 [원하는 주제] 전문 도우미를 만들고 싶어.
+이 도우미가 어떤 기능을 수행해야 하는지 구체화할 수 있도록 필요한 질문을 한 번에 하나씩, 최대 5개 해줘.
+내가 모든 질문에 답변하면 ChatGPT 프로젝트 지침에 바로 등록할 수 있는 프롬프트를 작성해줘.
+지침에는 역할, 주요 기능, 질문 방식, 답변 원칙, 출력형식을 포함해줘.
+초보자도 쉽게 사용할 수 있도록 간결하고 실용적으로 만들어줘.</div><button class="copy">📋 복사하기</button><p class="note">[원하는 주제]만 바꾸세요. 예: 자동차 관리 · 개인 운동 코치 · 자격증 학습 · 취미 추천 · 여행 플래너</p></div>
+<div class="key">지침은 AI가 행동하는 규칙, 프로젝트에 추가한 파일은 AI가 참고하는 자료입니다.</div></section>
+<section id="p7"><h2>⑦ 플러그인(앱) 연결 체험</h2><p class="sub">스카이스캐너를 연결해 대화로 항공권 알아보기 (챗GPT)</p><div class="card"><h3>사용 4단계</h3><p style='margin:0'>설정에서 앱 찾기 → 연결하고 권한 확인 → 채팅창에서 @ 또는 + 메뉴로 선택 → 필요하면 허용 확인</p><p class='note'>앱 사용 가능 여부는 요금제·지역에 따라 다를 수 있어요.</p></div>
+<div class="card"><h3>실습 1: 편하게 말해 보기</h3><p class="pre">스카이스캐너를 선택한 뒤 입력해요.</p><div class="prompt" data-copy>다음 달에 오사카 2박 3일로 가려고 하는데 비행기 좀 알아봐줘</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>실습 2-1: 좁혀 가기</h3><div class="prompt" data-copy>직항만 보여줘</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>실습 2-2</h3><div class="prompt" data-copy>금요일 아침에 출발하는 걸로 다시 찾아줘</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>실습 2-3</h3><div class="prompt" data-copy>제일 싼 거랑 시간 편한 거 3개만 표로 비교해줘</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>실습 3: 예약은 어떻게?</h3><div class="prompt" data-copy>이 중에 하나 예약하려면 어떻게 해야 돼?</div><button class="copy">📋 복사하기</button><p class="note">예약은 스카이스캐너로 이동해서 진행돼요.</p></div>
+<div class="key">가격·좌석은 수시로 바뀝니다. 예약 전에 다시 확인하고, 결제정보는 AI에 입력하지 않아요.</div></section>
+<section id="p8"><h2>⑧ 이미지 생성</h2><p class="sub">ChatGPT Images로 만들어 보기</p><div class="card"><h3>특징 1: 스케치를 이미지로</h3><p class="pre">먼저 직접 그린 스케치를 첨부해요.</p><div class="prompt" data-copy>첨부된 스케치에서 왼쪽 위 빨간색은 강의연단이고, 가운데 위 검은색은 빔 프로젝터 화면이야.
+그리고 중간에 여섯 개 그림은 강의장 책상과 의자고, 오른쪽 위아래 녹색은 앞문과 뒷문이야.
+이렇게 해서 꽤 깔끔한 최신식 강의장의 인테리어 모습을 구현해줘.</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>특징 2: 스튜디오 프로필 사진</h3><p class="pre">먼저 내 사진을 첨부해요.</p><div class="prompt" data-copy>이 사진을 고급스러운 패션 스튜디오 인물 사진으로 변환해줘.
+피사체의 피부톤을 돋보이게 하는 조화로운 색상의 배경을 선택해줘.
+피사체를 화면 중앙에 배치하고, 밝은 표정으로 카메라를 정면으로 응시하도록 얼굴과 어깨를 꽉 채운 구도를 유지해줘.
+은은한 그림자가 지는 방향성 조명을 적용해줘.
+자연스러운 피부톤은 그대로 유지하면서, 이미지를 잡지 화보처럼 세련되고 미니멀한 에디토리얼 스타일로 완성해줘.</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>템플릿 더 써보기</h3><p style='margin:0'>퍼스널 컬러 분석표 · 손금 가이드 포스터 · 모자 추가/옷 색상 변경처럼 같은 사람을 유지하며 바꾸기</p></div>
+<div class="card"><h3>특징 3: 시대 분위기 바꾸기</h3><p class="pre">먼저 사진을 첨부해요.</p><div class="prompt" data-copy>이 사진은 한국의 1988년대 사진의 느낌으로 바꿔줘
+배경은 그 당시 동네 찻집
+헤어스타일과 옷차림은 그 당시 스타일
+그 당시 느낌의 필름카메라 스타일과 빛바램</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>연속 장면 16개</h3><p class="pre">먼저 캐릭터 그림을 첨부해요.</p><div class="prompt" data-copy>이 캐릭터가 한손으로 기를 모아서 장풍을 날리고 다시 돌아오는 모습을 16개로 그려줘</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>연속 장면 24개</h3><p class="pre">먼저 캐릭터 그림을 첨부해요.</p><div class="prompt" data-copy>이 캐릭터가 하늘로 뛰어올라 날아가서 장풍을 날리고나서 다시 지면으로 착지하면서 돌아오는 것을 24개의 이미지로 만들어줘</div><button class="copy">📋 복사하기</button></div>
+<div class="card"><h3>특징 4: 한글 텍스트 표현</h3><div class="prompt" data-copy>한국의 소설책이 펼쳐져 있는 모습을 그려줘</div><button class="copy">📋 복사하기</button><p class="note">한글이 깨지지 않고 읽히는지 확인해 보세요.</p></div>
+<div class="card"><h3>이미지를 만들 때 지킬 것</h3><ul class="dots"><li><b>초상권</b> 다른 사람 얼굴은 동의를 받고 사용</li><li><b>저작권</b> 유명 캐릭터·작품 이미지는 배포·상업 이용 주의</li><li><b>표시</b> AI 생성물임을 밝히기</li><li><b>오해 방지</b> 없었던 일을 사실처럼 만들지 않기</li><li><b>사내 자료</b> 작업장·설비 사진은 외부 AI에 올리지 않기</li></ul></div></section>
+<section id="p9"><h2>⑨ 바이브코딩</h2><p class="sub">원하는 기능을 말로 설명하면 AI가 코드를 만들어요</p><div class="card"><h3>웹의 3가지 재료</h3><ul class="dots"><li><b>HTML</b> 화면에 무엇이 있는가</li><li><b>CSS</b> 어떻게 보이는가</li><li><b>JavaScript</b> 어떻게 동작하는가</li></ul><p class='note'>프론트엔드는 내가 보고 누르는 화면, 백엔드는 뒤에서 데이터를 처리하는 서버. 오늘은 프론트엔드만 만듭니다.</p></div>
+<div class="card"><h3>실습: 월간 캘린더 웹앱</h3><div class="prompt" data-copy>HTML, CSS, JavaScript로 월간 캘린더 웹앱을 만들어줘.
+필수 기능: 현재 연도와 월 표시, 일~토 달력, 이전/다음 달 버튼, 오늘 날짜 강조
+디자인: 깔끔한 카드형, 스마트폰에서 가로 스크롤 없이 전체가 보이게
+조건: HTML 파일 하나, 외부 라이브러리 없이, 전체 코드를 제공해줘.</div><button class="copy">📋 복사하기</button></div>
+<div class="key">무엇을 만들지 정하고 결과가 맞는지 확인하는 일은 여전히 사람의 몫입니다.</div></section>
+<section id="p10"><h2>⑩ 선박 배관 팀 업무 활용</h2><p class="sub">현대중공업에서의 업무 관계성 · 실습에는 가상 자료만 사용합니다</p><div class="card"><h3>실습 1: 메모를 작업일지로</h3><div class="prompt" data-copy>너는 선박 배관 작업 문서 작성을 돕는 선배야.
+아래 메모를 작업일지 표로 정리해줘.
+항목: 작업일, 작업구역, 작업내용, 특이사항, 관련 팀, 다음 할 일
+메모에 없는 내용은 지어내지 말고 '확인 필요'로 표시해줘.
+[가상 메모] 오늘 A선 B구역 배관 설치 보조. 배관 한 곳이 케이블 트레이와 간섭되어 반장님께 보고. 내일 용접 전 배관 번호 확인.</div><button class="copy">📋 복사하기</button><p class="note">메모에 없는 시간·인원·수치를 AI가 만들어 넣지 않았나요?</p></div>
+<div class="card"><h3>실습 2: 배관 팀의 업무 관계 알기</h3><div class="prompt" data-copy>나는 현대중공업 선박 배관 팀 신입이야.
+배관 팀이 설계, 자재, 용접, 전기, 도장, 품질, 안전 부서와 어떻게 일하는지 일반적인 조선소 기준으로 설명해줘.
+부서, 주고받는 것, 협의가 필요한 상황, 선배에게 확인할 질문을 표로 정리해줘.
+마지막에 복습용 문제 5개를 내고, 내가 답하면 채점해줘.</div><button class="copy">📋 복사하기</button><p class="note">AI 설명은 일반적인 내용입니다. 실제 조직과 절차는 사내 자료와 선배에게 확인하세요.</p></div>
+<div class="card"><h3>실습 3: 타 팀 협조 요청하기</h3><div class="prompt" data-copy>아래 내용을 설계 담당자에게 보내는 짧고 정중한 협조 요청 메시지로 바꿔줘.
+상황, 위치, 현재 조치, 요청사항 순서로 4줄 이내로 써줘.
+추측은 넣지 마.
+[가상 상황] B구역 배관이 케이블 트레이와 간섭되어 설치를 잠시 멈춤. 반장님께는 보고함. 도면 확인 부탁.</div><button class="copy">📋 복사하기</button><p class="note">도면과 다른 점은 임의로 고치지 말고, 반장님께 먼저 보고한 뒤 협의합니다.</p></div>
+<div class="card"><h3>배관 작업에서 AI의 한계</h3><div class="tw"><table><thead><tr><th>AI에게 맡겨도 되는 것</th><th>사람과 규정으로 확인할 것</th></tr></thead><tbody><tr><td>용어 설명, 복습 문제</td><td>압력 해제·잔류물 확인 등 안전 절차</td></tr><tr><td>메모 정리, 보고문 다듬기</td><td>배관 재질, 규격, 시험 압력</td></tr><tr><td>타 팀에 물어볼 질문 만들기</td><td>도면 변경과 팀 간 작업 순서 조정</td></tr><tr><td>교육 자료 요약 (공개 자료)</td><td>작업 가능 여부에 대한 최종 판단</td></tr></tbody></table></div><p class='note warn'>AI의 답만 보고 배관 작업을 하지 않습니다.</p></div></section>
+<section id="end"><h2>✅ 꼭 기억하세요</h2><div class="card"><h3>오늘의 정리</h3><ul class="dots"><li>프롬프트는 길이보다 명확성</li><li>AI에게 먼저 질문하게 할 수 있다</li><li>AI의 답변은 검증 대상이다</li><li>메모리는 선호·맥락, 프로젝트 지침은 반복 규칙</li><li>메타프롬프트로 설계를, 플러그인으로 외부 서비스를</li><li>이미지·웹앱도 말로 만들되 결과는 직접 확인</li><li>회사 기밀과 개인정보는 입력하지 않는다</li><li>배관 작업은 팀 간 협의와 규정·책임자 판단이 우선</li></ul></div></section>
+
+<footer>감사합니다<br>강사 하경수<br><small>교육생 실습용 강의노트이며 HD현대중공업의 공식 홈페이지가 아닙니다.</small></footer>
+</div>
+<script>
+(function(){
+  function copyText(t){
+    if(navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(t);
+    }
+    return new Promise(function(res,rej){
+      var ta=document.createElement('textarea');
+      ta.value=t; ta.setAttribute('readonly','');
+      ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,t.length);
+      try{ document.execCommand('copy') ? res() : rej(); }catch(e){ rej(e); }
+      document.body.removeChild(ta);
+    });
+  }
+  function flash(btn, okText){
+    var old=btn.dataset.old||btn.textContent;
+    btn.dataset.old=old;
+    btn.textContent=okText; btn.classList.add('done');
+    clearTimeout(btn._t);
+    btn._t=setTimeout(function(){btn.textContent=old;btn.classList.remove('done');},1800);
+  }
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box=btn.parentElement.querySelector('[data-copy]');
+      copyText(box.innerText.trim()).then(function(){flash(btn,'✅ 복사됐어요! 이제 붙여넣기');})
+        .catch(function(){flash(btn,'길게 눌러 직접 복사해 주세요');});
+    });
+  });
+  document.querySelectorAll('.quick button').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      copyText(btn.dataset.text).then(function(){flash(btn,'✅ 복사됨');}).catch(function(){});
+    });
+  });
+  var links=[].slice.call(document.querySelectorAll('.side a'));
+  var secs=links.map(function(a){return document.getElementById(a.getAttribute('href').slice(1))});
+  function spy(){
+    var y=window.scrollY+160,cur=0;
+    secs.forEach(function(sec,i){if(sec&&sec.offsetTop<=y)cur=i});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
+  }
+  window.addEventListener('scroll',spy,{passive:true});spy();
+})();
+</script>
+</body>
+</html>
